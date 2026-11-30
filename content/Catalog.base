@@ -1,0 +1,93 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.name != "index"
+    - file.folder != "/"
+    - not:
+        - file.inFolder("templates")
+        - file.inFolder("_guide")
+formulas:
+  chapter: file.folder
+  state: if(status, html('<span class="fp-status" data-status="' + status + '">' + status + '</span>'), "")
+  updated: file.mtime.format("YYYY-MM-DD")
+properties:
+  file.name:
+    displayName: Entry
+  formula.chapter:
+    displayName: Chapter
+  formula.state:
+    displayName: Status
+  status:
+    displayName: Status
+  tags:
+    displayName: Tags
+  section:
+    displayName: Section
+  learned-from:
+    displayName: Learned from
+  created:
+    displayName: Added
+  reviewed:
+    displayName: Reviewed
+  formula.updated:
+    displayName: Updated
+views:
+  - type: table
+    name: All entries
+    order:
+      - file.name
+      - formula.chapter
+      - formula.state
+      - tags
+      - formula.updated
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: By chapter
+    groupBy:
+      property: formula.chapter
+      direction: ASC
+    order:
+      - file.name
+      - section
+      - formula.state
+      - formula.updated
+    sort:
+      - property: section
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Needs review
+    filters:
+      and:
+        - status == "Needs review"
+    order:
+      - file.name
+      - formula.chapter
+      - reviewed
+      - formula.updated
+    sort:
+      - property: reviewed
+        direction: ASC
+  - type: table
+    name: Where I learned it
+    order:
+      - file.name
+      - learned-from
+      - created
+    sort:
+      - property: created
+        direction: DESC
+  - type: table
+    name: Recently updated
+    order:
+      - file.name
+      - formula.chapter
+      - formula.state
+      - formula.updated
+    sort:
+      - property: file.mtime
+        direction: DESC
+    limit: 8

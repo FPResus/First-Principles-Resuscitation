@@ -1,3 +1,562 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// First Principles Resuscitation: styles layered on top of Quartz.
+// Colors and fonts come from quartz.config.yaml (theme). These rules add the
+// ECG-paper home page, the key-points box, clinical callouts, a compact
+// properties line, status badges and calmer links.
+
+:root {
+  --fp-ecg-paper: #fcf0ee;
+  --fp-ecg-minor: rgba(214, 72, 72, 0.13);
+  --fp-ecg-major: rgba(214, 72, 72, 0.3);
+  --fp-strip: url("static/rhythm-strip.svg");
+  --fp-tint: #f1f5fc;
+  --fp-chip: #eef1f5;
+  --fp-st-draft-bg: #e3e7ed;
+  --fp-st-draft-fg: #36404c;
+  --fp-st-studying-bg: #f4d24e;
+  --fp-st-studying-fg: #3a2e00;
+  --fp-st-review-bg: #c9302c;
+  --fp-st-review-fg: #ffffff;
+  --fp-st-solid-bg: #2e7d4f;
+  --fp-st-solid-fg: #ffffff;
+}
+
+:root[saved-theme="dark"] {
+  --fp-ecg-paper: #101820;
+  --fp-ecg-minor: rgba(98, 210, 150, 0.07);
+  --fp-ecg-major: rgba(98, 210, 150, 0.17);
+  --fp-strip: url("static/rhythm-strip-dark.svg");
+  --fp-tint: #1a2433;
+  --fp-chip: #222d3b;
+  --fp-st-draft-bg: #334051;
+  --fp-st-draft-fg: #dbe3ec;
+  --fp-st-studying-bg: #dcbc45;
+  --fp-st-studying-fg: #241c00;
+  --fp-st-review-bg: #e2625c;
+  --fp-st-review-fg: #1d0604;
+  --fp-st-solid-bg: #4fb37c;
+  --fp-st-solid-fg: #05200f;
+}
+
+// ---------- type ----------
+.page article {
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+.article-title {
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  margin-bottom: 0.6rem;
+}
+
+article h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-top: 2.2rem;
+}
+
+article h3 {
+  font-size: 1.28rem;
+  font-weight: 600;
+}
+
+// Links read as text with an underline, not as highlighted chips.
+a.internal,
+a.external {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+
+a.internal:hover,
+a.external:hover {
+  text-decoration-color: var(--secondary);
+  text-decoration-thickness: 2px;
+}
+
+// A link to an entry that hasn't been written yet.
+a.internal.broken {
+  color: var(--gray);
+  font-weight: 500;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--gray);
+  opacity: 1;
+}
+
+// Tables (in notes and in the catalog) use the condensed face and aligned digits.
+article table,
+.bases-table {
+  font-family: var(--headerFont);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+article table th {
+  font-weight: 600;
+}
+
+mark,
+.text-highlight {
+  border-radius: 2px;
+  padding: 0 0.12em;
+}
+
+// Explorer and breadcrumbs in the interface face.
+.explorer,
+.breadcrumb-container,
+.content-meta,
+.toc,
+.backlinks {
+  font-family: var(--headerFont);
+}
+
+.explorer .nav-file-title-content {
+  font-weight: 500;
+}
+
+// ---------- properties: one compact line under the title ----------
+.note-properties {
+  border: 0;
+  background: none;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+  font-family: var(--headerFont);
+
+  & > summary {
+    display: none;
+  }
+
+  .metadata-properties {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1.2rem;
+  }
+
+  .metadata-property,
+  .note-properties-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+    max-width: 100%;
+    background: none;
+  }
+
+  .note-properties-key {
+    flex: 0 0 auto;
+    padding: 0;
+  }
+
+  .note-properties-value {
+    flex: 0 1 auto;
+    padding: 0;
+  }
+
+  .multi-select-pill {
+    background: var(--fp-chip);
+  }
+
+  .metadata-property:has(.note-properties-empty) {
+    display: none;
+  }
+
+  .metadata-property-icon {
+    display: none;
+  }
+
+  .metadata-property-key {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    color: var(--gray);
+    font-size: 0.92rem;
+  }
+
+  .metadata-property-value {
+    padding: 0;
+    font-size: 0.98rem;
+    color: var(--darkgray);
+  }
+
+  // Friendly labels for the property names.
+  [data-property-key] .metadata-property-key-input {
+    font-size: 0;
+  }
+
+  [data-property-key] .metadata-property-key-input::after {
+    font-size: 0.92rem;
+  }
+
+  [data-property-key="status"] .metadata-property-key-input::after {
+    content: "Status";
+  }
+
+  [data-property-key="section"] .metadata-property-key-input::after {
+    content: "Section";
+  }
+
+  [data-property-key="tags"] .metadata-property-key-input::after {
+    content: "Tags";
+  }
+
+  [data-property-key="learned-from"] .metadata-property-key-input::after {
+    content: "Learned from";
+  }
+
+  [data-property-key="reviewed"] .metadata-property-key-input::after {
+    content: "Reviewed";
+  }
+
+  [data-property-key="status"] .note-properties-text {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 0.86rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background: var(--fp-chip);
+    color: var(--dark);
+  }
+}
+
+// ---------- status badges in the catalog ----------
+.fp-status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font: 600 0.82rem/1 var(--headerFont);
+  padding: 0.34em 0.7em 0.34em 1.15em;
+  border-radius: 3px;
+  background: var(--fp-st-draft-bg);
+  color: var(--fp-st-draft-fg);
+  clip-path: polygon(0.6em 0, 100% 0, 100% 100%, 0.6em 100%, 0 50%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0.55em;
+    top: 50%;
+    width: 0.36em;
+    height: 0.36em;
+    margin-top: -0.18em;
+    border-radius: 50%;
+    background: var(--light);
+  }
+
+  &[data-status="Studying"] {
+    background: var(--fp-st-studying-bg);
+    color: var(--fp-st-studying-fg);
+  }
+
+  &[data-status="Needs review"] {
+    background: var(--fp-st-review-bg);
+    color: var(--fp-st-review-fg);
+  }
+
+  &[data-status="Confident"] {
+    background: var(--fp-st-solid-bg);
+    color: var(--fp-st-solid-fg);
+  }
+}
+
+// ---------- callouts ----------
+.callout {
+  border-radius: 0 8px 8px 0;
+  border-width: 0 0 0 4px;
+  border-color: var(--color);
+
+  .callout-title {
+    font-family: var(--headerFont);
+    font-size: 1.05rem;
+  }
+
+  .callout-title-inner {
+    font-weight: 600;
+  }
+}
+
+// Key points box at the top of every entry.
+.callout[data-callout="abstract"] {
+  --color: var(--secondary);
+  --border: var(--secondary);
+  --bg: var(--fp-tint);
+
+  .callout-title {
+    color: var(--dark);
+  }
+
+  .callout-icon {
+    color: var(--secondary);
+  }
+}
+
+.callout[data-callout="pearl"] {
+  --color: #0f766e;
+  --border: #0f766e;
+  --bg: rgba(15, 118, 110, 0.07);
+  --callout-icon: var(--callout-icon-tip);
+}
+
+.callout[data-callout="mnemonic"] {
+  --color: #9a6700;
+  --border: #9a6700;
+  --bg: rgba(212, 160, 23, 0.1);
+  --callout-icon: var(--callout-icon-example);
+}
+
+.callout[data-callout="warning"],
+.callout[data-callout="danger"] {
+  --color: #b42b27;
+  --border: #b42b27;
+  --bg: rgba(180, 43, 39, 0.07);
+}
+
+.callout[data-callout="question"] {
+  --color: var(--secondary);
+  --border: var(--secondary);
+  --bg: transparent;
+  border-width: 1px 1px 1px 4px;
+  border-color: var(--lightgray) var(--lightgray) var(--lightgray) var(--secondary);
+  margin-bottom: 0.3rem;
+}
+
+.callout[data-callout="success"] {
+  --color: #2e7d4f;
+  --border: #2e7d4f;
+  --bg: rgba(46, 125, 79, 0.06);
+  margin-top: 0.3rem;
+  margin-bottom: 1.4rem;
+}
+
+:root[saved-theme="dark"] {
+  .callout[data-callout="pearl"] {
+    --color: #4fd1c5;
+    --border: #4fd1c5;
+  }
+
+  .callout[data-callout="mnemonic"] {
+    --color: #e8b84a;
+    --border: #e8b84a;
+  }
+
+  .callout[data-callout="warning"],
+  .callout[data-callout="danger"] {
+    --color: #f07a73;
+    --border: #f07a73;
+  }
+
+  .callout[data-callout="success"] {
+    --color: #4fb37c;
+    --border: #4fb37c;
+  }
+}
+
+// ---------- formulas ----------
+.katex-display {
+  background: var(--fp-tint);
+  border-left: 3px solid var(--lightgray);
+  padding: 0.7rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+// ---------- references (footnotes) ----------
+section.footnotes {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--gray);
+  margin-top: 0;
+
+  // The note's own "References" heading labels this list.
+  & > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & > hr {
+    display: none;
+  }
+
+  li {
+    margin-bottom: 0.35rem;
+  }
+}
+
+// ---------- home page ----------
+body[data-slug="index"] {
+  .page-header .article-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.fp-hero {
+  position: relative;
+  margin: 0 0 1.6rem;
+  padding: 2rem 1.5rem 0;
+  border: 1px solid var(--lightgray);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--fp-ecg-paper);
+  background-image:
+    linear-gradient(var(--fp-ecg-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fp-ecg-major) 1px, transparent 1px),
+    linear-gradient(var(--fp-ecg-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fp-ecg-minor) 1px, transparent 1px);
+  background-size:
+    40px 40px,
+    40px 40px,
+    8px 8px,
+    8px 8px;
+
+  p {
+    margin: 0;
+  }
+
+  .fp-hero-title {
+    font-family: var(--headerFont);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+    color: var(--dark);
+    margin-bottom: 0.7rem;
+  }
+
+  .fp-hero-tag {
+    font-size: 1.2rem;
+    line-height: 1.45;
+    max-width: 30rem;
+    color: var(--darkgray);
+  }
+
+  .fp-hero-scale {
+    position: absolute;
+    top: 0.9rem;
+    right: 1rem;
+    font: 500 0.8rem/1.2 var(--headerFont);
+    color: var(--gray);
+    background: var(--fp-ecg-paper);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  &::after {
+    content: "";
+    display: block;
+    height: 128px;
+    margin: 1rem -1.5rem 0;
+    background: var(--fp-strip) repeat-x left center / auto 128px;
+  }
+}
+
+// Chapter list on the home page: one row per chapter with a colored tab.
+.el-h2:has(#chapters) + .el-ul > ul,
+h2#chapters + ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+  border-top: 1px solid var(--lightgray);
+
+  & > li {
+    --h: 231;
+    position: relative;
+    margin: 0;
+    padding: 0.7rem 0.2rem 0.7rem 1.3rem;
+    border-bottom: 1px solid var(--lightgray);
+    color: var(--gray);
+    line-height: 1.45;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55rem;
+      bottom: 0.55rem;
+      width: 6px;
+      border-radius: 0 4px 4px 0;
+      background: oklch(0.55 0.13 var(--h));
+    }
+
+    & > a.internal {
+      font-family: var(--headerFont);
+      font-size: 1.12rem;
+      text-decoration: none;
+      color: var(--dark);
+    }
+
+    & > a.internal:hover {
+      color: var(--secondary);
+      text-decoration: underline;
+    }
+  }
+
+  & > li:nth-child(14n + 1) { --h: 231; }
+  & > li:nth-child(14n + 2) { --h: 26; }
+  & > li:nth-child(14n + 3) { --h: 309; }
+  & > li:nth-child(14n + 4) { --h: 103; }
+  & > li:nth-child(14n + 5) { --h: 77; }
+  & > li:nth-child(14n + 6) { --h: 154; }
+  & > li:nth-child(14n + 7) { --h: 334; }
+  & > li:nth-child(14n + 8) { --h: 51; }
+  & > li:nth-child(14n + 9) { --h: 0; }
+  & > li:nth-child(14n + 10) { --h: 180; }
+  & > li:nth-child(14n + 11) { --h: 206; }
+  & > li:nth-child(14n + 12) { --h: 257; }
+  & > li:nth-child(14n + 13) { --h: 283; }
+  & > li:nth-child(14n + 14) { --h: 129; }
+}
+
+:root[saved-theme="dark"] {
+  .el-h2:has(#chapters) + .el-ul > ul > li::before,
+  h2#chapters + ul > li::before {
+    background: oklch(0.74 0.11 var(--h));
+  }
+}
+
+// ---------- catalog ----------
+.bases-table {
+  th,
+  td {
+    vertical-align: top;
+  }
+
+  th .bases-table-header {
+    white-space: nowrap;
+  }
+}
+
+.bases-table-wrapper {
+  overflow-x: auto;
+}
+
+.bases-view-tabs button {
+  font-family: var(--headerFont);
+}

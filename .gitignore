@@ -12,3 +12,11 @@ replit.nix
 .quartz/
 quartz/cli/tui/dist/
 .turbo/
+
+# Field Physiology: keep the starter Obsidian settings, but not per-device state
+!content/.obsidian/
+content/.obsidian/*
+!content/.obsidian/app.json
+!content/.obsidian/templates.json
+!content/.obsidian/appearance.json
+!content/.obsidian/snippets/

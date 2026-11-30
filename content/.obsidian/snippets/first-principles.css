@@ -1,0 +1,24 @@
+/* First Principles Resuscitation: the site's custom callouts and catalog status badges, inside Obsidian. */
+.callout[data-callout="pearl"] {
+  --callout-color: 15, 118, 110;
+  --callout-icon: lucide-flame;
+}
+
+.callout[data-callout="mnemonic"] {
+  --callout-color: 154, 103, 0;
+  --callout-icon: lucide-list-ordered;
+}
+
+.fp-status {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 0.85em;
+  padding: 0.1em 0.6em;
+  border-radius: 3px;
+  background: #e3e7ed;
+  color: #36404c;
+}
+
+.fp-status[data-status="Studying"] { background: #f4d24e; color: #3a2e00; }
+.fp-status[data-status="Needs review"] { background: #c9302c; color: #ffffff; }
+.fp-status[data-status="Confident"] { background: #2e7d4f; color: #ffffff; }
